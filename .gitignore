@@ -1,0 +1,13 @@
+# Data stays out of Git; scripts rebuild it. Only the data card is tracked.
+data/*
+!data/DATA_CARD.md
+
+# Never commit the raw list of unregistered hallucinated names.
+*hallucinated_names*
+
+.cache/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
