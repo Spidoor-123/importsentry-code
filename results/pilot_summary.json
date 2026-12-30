@@ -1,0 +1,17 @@
+{
+  "run": "pilot",
+  "answers": 5,
+  "unique_names": 4,
+  "unique_hallucination_candidates": 1,
+  "lookup_errors": 0,
+  "per_model": {
+    "qwen2.5-coder:7b": {
+      "answers": 5,
+      "import_mentions": 2,
+      "install_mentions": 2,
+      "missing_install_mentions": 1,
+      "unique_candidates": 1,
+      "missing_rate_of_install_mentions": 0.5
+    }
+  }
+}

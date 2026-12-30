@@ -1,0 +1,29 @@
+{
+  "run": "smoke",
+  "answers": 12,
+  "unique_names": 4,
+  "unique_hallucination_candidates": 1,
+  "lookup_errors": 0,
+  "per_model": {
+    "qwen2.5-coder:7b": {
+      "answers": 4,
+      "install_mentions": 2,
+      "unique_candidates": 0,
+      "missing_rate_of_install_mentions": 0.0
+    },
+    "deepseek-coder:6.7b": {
+      "answers": 4,
+      "install_mentions": 1,
+      "unique_candidates": 0,
+      "missing_rate_of_install_mentions": 0.0
+    },
+    "codellama:7b": {
+      "answers": 4,
+      "install_mentions": 2,
+      "missing_install_mentions": 1,
+      "import_mentions": 1,
+      "unique_candidates": 1,
+      "missing_rate_of_install_mentions": 0.5
+    }
+  }
+}

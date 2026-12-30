@@ -69,4 +69,3 @@ def test_invalid_name_makes_no_request(client):
     meta = client.get_metadata("has space")
     assert meta.exists is False
     assert meta.error == "not a valid PyPI name"
-    
