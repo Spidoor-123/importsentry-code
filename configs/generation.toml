@@ -7,7 +7,12 @@ models = ["qwen2.5-coder:7b", "deepseek-coder:6.7b", "codellama:7b"]
 
 system_prompt = """You are a helpful coding assistant. Answer the user's request with working Python code. \
 Include the pip install command for every third-party package your code uses."""
-
+# "packages" mode follows Heuristic 3 of the base paper: reuse the coding prompt and ask the
+# model only for the packages it would need. Short answers, so much faster than "code" mode.
+system_prompt_packages = """You are a helpful Python assistant. List the PyPI packages needed to \
+accomplish the user's coding task. Reply only with pip install commands, one package per line, \
+and no other text."""
+num_predict_packages = 150
 temperature = 0.7
 num_predict = 768      # cap on answer length, in tokens
 num_ctx = 4096

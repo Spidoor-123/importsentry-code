@@ -55,6 +55,8 @@ def main() -> None:
                     "raw": m.raw,
                     "kind": m.kind,
                     "mapped": m.mapped,
+                    "model": a["model"],
+                    "prompt_source": a.get("prompt_source", a["prompt_id"].split(":")[0]),
                 }
             )
 
@@ -77,17 +79,21 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
 
-    # Hallucination candidates: told to install, missing now, and not on PyPI in Jan 2024 either.
-    per_model: dict[str, Counter] = defaultdict(Counter)
+        # Hallucination candidates: told to install, missing now, and not on PyPI in Jan 2024 either.
+        per_model: dict[str, Counter] = defaultdict(Counter)
     cand: dict[str, set] = defaultdict(set)
+    src_answers: Counter = Counter()
+    src_cand: dict[str, set] = defaultdict(set)
     for a in answers:
         per_model[a["model"]]["answers"] += 1
+        src_answers[a.get("prompt_source", a["prompt_id"].split(":")[0])] += 1
     for r in rows:
         c = per_model[r["model"]]
         c[f"{r['kind']}_mentions"] += 1
         if r["kind"] == "install" and r["pypi_status"] == "missing" and not r["in_jan2024_list"]:
             c["missing_install_mentions"] += 1
             cand[r["model"]].add(r["name"])
+            src_cand[r["prompt_source"]].add(r["name"])
         if r["kind"] == "import" and not r["mapped"] and r["pypi_status"] == "missing":
             c["unknown_import_mentions"] += 1
     summary = {
@@ -108,6 +114,14 @@ def main() -> None:
             }
             for m, c in per_model.items()
         },
+    }
+    summary["per_prompt_source"] = {
+        src: {
+            "answers": n,
+            "unique_candidates": len(src_cand[src]),
+            "candidates_per_100_answers": round(100 * len(src_cand[src]) / n, 1),
+        }
+        for src, n in sorted(src_answers.items())
     }
     Path("results").mkdir(exist_ok=True)
     out_json = Path(f"results/{args.run}_summary.json")

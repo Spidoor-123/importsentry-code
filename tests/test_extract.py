@@ -42,3 +42,23 @@ def test_relative_imports_and_broken_code():
 def test_requirements_block():
     a = "requirements.txt:\n```\nflask==3.0\nsuper-fake-lib>=1.2\n```"
     assert names(a, "install") == {"flask", "super-fake-lib"}
+
+
+def test_prose_install_stops_at_ordinary_words():
+    a = "You can pip install requests for HTTP and pip install Java is not needed."
+    assert names(a, "install") == {"requests"}
+
+
+def test_stdlib_and_tools_after_install_are_ignored():
+    a = "```bash\npip install json os threading git\n```\nThen `pip install python flask`."
+    assert names(a, "install") == {"flask"}
+
+
+def test_imports_in_non_python_blocks_are_ignored():
+    a = "```java\nimport java.util.List;\n```\n```python\nimport cStringIO\nimport wx\n```"
+    assert names(a) == {"wxpython"}
+
+
+def test_inline_code_install():
+    a = "Install it with `pip install fastapi uvicorn[standard]` and run the app."
+    assert names(a, "install") == {"fastapi", "uvicorn"}

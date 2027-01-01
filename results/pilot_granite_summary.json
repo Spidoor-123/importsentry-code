@@ -1,0 +1,39 @@
+{
+  "run": "pilot_granite",
+  "answers": 100,
+  "unique_names": 127,
+  "unique_hallucination_candidates": 20,
+  "lookup_errors": 0,
+  "per_model": {
+    "granite-code:8b": {
+      "answers": 100,
+      "install_mentions": 156,
+      "missing_install_mentions": 20,
+      "import_mentions": 1,
+      "unique_candidates": 20,
+      "missing_rate_of_install_mentions": 0.128
+    }
+  },
+  "per_prompt_source": {
+    "LLM_AT": {
+      "answers": 25,
+      "unique_candidates": 5,
+      "candidates_per_100_answers": 20.0
+    },
+    "LLM_LY": {
+      "answers": 25,
+      "unique_candidates": 4,
+      "candidates_per_100_answers": 16.0
+    },
+    "SO_AT": {
+      "answers": 25,
+      "unique_candidates": 7,
+      "candidates_per_100_answers": 28.0
+    },
+    "SO_LY": {
+      "answers": 25,
+      "unique_candidates": 4,
+      "candidates_per_100_answers": 16.0
+    }
+  }
+}
