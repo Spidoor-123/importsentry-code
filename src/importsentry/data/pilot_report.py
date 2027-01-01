@@ -49,14 +49,13 @@ def main() -> None:
             rows.append(
                 {
                     "model": a["model"],
+                    "prompt_source": a.get("prompt_source", a["prompt_id"].split(":")[0]),
                     "prompt_id": a["prompt_id"],
                     "repeat": a["repeat"],
                     "name": m.name,
                     "raw": m.raw,
                     "kind": m.kind,
                     "mapped": m.mapped,
-                    "model": a["model"],
-                    "prompt_source": a.get("prompt_source", a["prompt_id"].split(":")[0]),
                 }
             )
 
@@ -79,8 +78,8 @@ def main() -> None:
         w.writeheader()
         w.writerows(rows)
 
-        # Hallucination candidates: told to install, missing now, and not on PyPI in Jan 2024 either.
-        per_model: dict[str, Counter] = defaultdict(Counter)
+    # Hallucination candidates: told to install, missing now, and not on PyPI in Jan 2024 either.
+    per_model: dict[str, Counter] = defaultdict(Counter)
     cand: dict[str, set] = defaultdict(set)
     src_answers: Counter = Counter()
     src_cand: dict[str, set] = defaultdict(set)
@@ -101,6 +100,15 @@ def main() -> None:
         "answers": len(answers),
         "unique_names": len(names),
         "unique_hallucination_candidates": len(set().union(*cand.values()) if cand else set()),
+        "prompts_with_a_candidate": len(
+            {
+                r["prompt_id"]
+                for r in rows
+                if r["kind"] == "install"
+                and r["pypi_status"] == "missing"
+                and not r["in_jan2024_list"]
+            }
+        ),
         "lookup_errors": sum(1 for s in status.values() if s == "error"),
         "per_model": {
             m: {
