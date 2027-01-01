@@ -1,6 +1,5 @@
 import json
-
-from importsentry.data.prompts import clean_text, sample
+from importsentry.data.prompts import clean_text, is_heldout, sample
 
 
 def test_clean_stack_overflow_html():
@@ -24,3 +23,24 @@ def test_sample_is_repeatable(tmp_path):
     b = sample(5, seed=42, folder=tmp_path)
     assert [p.prompt_id for p in a] == [p.prompt_id for p in b]
     assert len(a) == 20
+
+
+def _fixture(tmp_path, n=200):
+    for name in ["SO_AT", "SO_LY", "LLM_AT", "LLM_LY"]:
+        (tmp_path / f"{name}.json").write_text("\n".join(json.dumps(f"p{i}") for i in range(n)))
+
+
+def test_bigger_sample_keeps_the_smaller_one(tmp_path):
+    _fixture(tmp_path)
+    small = [p.prompt_id for p in sample(5, seed=42, folder=tmp_path, sources=["LLM_LY"])]
+    big = [p.prompt_id for p in sample(20, seed=42, folder=tmp_path, sources=["LLM_LY"])]
+    assert big[:5] == small
+
+
+def test_train_and_heldout_never_overlap(tmp_path):
+    _fixture(tmp_path)
+    train = {p.prompt_id for p in sample(500, 42, folder=tmp_path, split="train")}
+    held = {p.prompt_id for p in sample(500, 42, folder=tmp_path, split="heldout")}
+    assert train and held and not train & held
+    assert all(is_heldout(i) for i in held)
+    assert 0.05 < len(held) / (len(held) + len(train)) < 0.15

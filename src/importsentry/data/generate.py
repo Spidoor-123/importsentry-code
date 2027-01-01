@@ -74,19 +74,25 @@ def run(
     prompt_folder: Path | None = None,
     mode: str = "code",
     sources: list[str] | None = None,
+    split: str = "all",
 ) -> Path:
     kwargs = {"folder": prompt_folder} if prompt_folder else {}
-    prompts = sample(per_file, cfg["sample_seed"], cfg["max_prompt_chars"], **kwargs)
-    if sources:
-        prompts = [p for p in prompts if p.source in sources]
+    prompts = sample(
+        per_file,
+        cfg["sample_seed"],
+        cfg["max_prompt_chars"],
+        split=split,
+        sources=sources,
+        **kwargs,
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{run_name}.jsonl"
     done = done_keys(out)
     client = client or httpx.Client(timeout=httpx.Timeout(10, read=600))
     total = len(models) * len(prompts) * repeats
     print(
-        f"{run_name} ({mode}): {len(prompts)} prompts x {len(models)} models x {repeats} repeats "
-        f"= {total} answers ({len(done)} already done)"
+        f"{run_name} ({mode}, {split}): {len(prompts)} prompts x {len(models)} models "
+        f"x {repeats} repeats = {total} answers ({len(done)} already done)"
     )
 
     system_prompt = cfg["system_prompt_packages"] if mode == "packages" else cfg["system_prompt"]
@@ -112,6 +118,7 @@ def run(
                         "model": model,
                         "prompt_id": p.prompt_id,
                         "prompt_source": p.source,
+                        "split": split,
                         "repeat": repeat,
                         "seed": seed,
                         "temperature": cfg["temperature"],
@@ -147,6 +154,12 @@ def main() -> None:
         help="code: full answers; packages: only the list of packages (base paper Heuristic 3)",
     )
     ap.add_argument("--sources", nargs="*", help="only these prompt files, e.g. LLM_LY SO_AT")
+    ap.add_argument(
+        "--split",
+        choices=["all", "train", "heldout"],
+        default="all",
+        help="train: main runs; heldout: the ~10%% of prompts kept for the unseen-LLM test",
+    )
     args = ap.parse_args()
     cfg = load_config()
     run(
@@ -157,6 +170,7 @@ def main() -> None:
         cfg,
         mode=args.mode,
         sources=args.sources,
+        split=args.split,
     )
 
 

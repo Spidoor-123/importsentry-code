@@ -1,5 +1,6 @@
 """Load and sample the base paper's Python prompts (Spracklen et al., 2025)."""
 
+import hashlib
 import html
 import json
 import random
@@ -42,18 +43,33 @@ def load_file(name: str, max_chars: int = 4000, folder: Path = PROMPT_DIR) -> li
     return prompts
 
 
+def is_heldout(prompt_id: str) -> bool:
+    """About 10% of prompts are reserved for the unseen-LLM test set, fixed by their ID."""
+    return int(hashlib.sha256(prompt_id.encode()).hexdigest()[:8], 16) % 10 == 0
+
+
 def sample(
     per_file: int,
     seed: int,
     max_chars: int = 4000,
     folder: Path = PROMPT_DIR,
-    exclude: set[str] | None = None,
+    split: str = "all",
+    sources: list[str] | None = None,
 ) -> list[Prompt]:
-    """The same `per_file` random prompts from each file every time (fixed seed)."""
-    exclude = exclude or set()
+    """The first `per_file` prompts of each file in a fixed random order.
+
+    Asking for more later keeps the earlier prompts (the order never changes), so a bigger
+    run reuses the answers already saved. split: "train" (not held out), "heldout", or "all".
+    """
     chosen: list[Prompt] = []
     for name in FILES:
-        pool = [p for p in load_file(name, max_chars, folder) if p.prompt_id not in exclude]
-        rng = random.Random(f"{seed}:{name}")
-        chosen.extend(rng.sample(pool, min(per_file, len(pool))))
+        if sources and name not in sources:
+            continue
+        pool = load_file(name, max_chars, folder)
+        if split == "train":
+            pool = [p for p in pool if not is_heldout(p.prompt_id)]
+        elif split == "heldout":
+            pool = [p for p in pool if is_heldout(p.prompt_id)]
+        random.Random(f"{seed}:{name}").shuffle(pool)
+        chosen.extend(pool[:per_file])
     return chosen
