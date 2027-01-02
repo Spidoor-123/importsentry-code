@@ -6,7 +6,11 @@ Two kinds of evidence are kept apart, because they mean different things:
 - "import": the code imports it. Import names are not always package names
   (cv2 -> opencv-python), so an unknown import is "unknown", never "hallucinated".
 """
-
+import ast
+import re
+import sys
+import warnings
+from dataclasses import dataclass
 import ast
 import re
 import sys
@@ -188,7 +192,9 @@ def _install_args(arg_text: str, prose: bool) -> list[str]:
 
 def _imports(code: str) -> list[str]:
     try:
-        tree = ast.parse(code)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)  # bad escapes in model-written code
+            tree = ast.parse(code)
     except SyntaxError:
         tops = []
         for m in _IMPORT_RE.finditer(code):
