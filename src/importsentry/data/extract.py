@@ -6,6 +6,7 @@ Two kinds of evidence are kept apart, because they mean different things:
 - "import": the code imports it. Import names are not always package names
   (cv2 -> opencv-python), so an unknown import is "unknown", never "hallucinated".
 """
+
 import ast
 import re
 import sys
@@ -146,7 +147,18 @@ NOT_PACKAGES = {
     "can",
     "following",
     "these",
+    "needed",
+    "required",
+    "necessary",
+    "all",
+    "any",
+    "other",
+    "additional",
+    "relevant",
+    "dependencies",
+    "requirements",
 }
+
 CODE_LANGS = {"", "python", "py", "python3", "ipython", "pycon"}
 SHELL_LANGS = {"", "bash", "sh", "shell", "console", "cmd", "powershell", "ps", "zsh", "text"}
 
@@ -270,3 +282,13 @@ def extract(answer: str) -> list[Mention]:
             if key not in found:
                 found[key] = Mention(key, module.split(".")[0], "import", known)
     return list(found.values())
+
+
+def test_filler_words_after_install_are_ignored():
+    a = "```bash\npip install needed\npip install all required dependencies\npip install httpx\n```"
+    assert names(a, "install") == {"httpx"}
+
+
+def test_filler_words_after_install_are_ignored():
+    a = "```bash\npip install needed\npip install all required dependencies\npip install httpx\n```"
+    assert names(a, "install") == {"httpx"}

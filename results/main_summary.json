@@ -1,9 +1,9 @@
 {
   "run": "main",
   "answers": 5400,
-  "unique_names": 4237,
-  "unique_hallucination_candidates": 2028,
-  "prompts_with_a_candidate": 726,
+  "unique_names": 4233,
+  "unique_hallucination_candidates": 2025,
+  "prompts_with_a_candidate": 713,
   "lookup_errors": 0,
   "per_model": {
     "qwen2.5-coder:7b": {
@@ -15,37 +15,37 @@
     },
     "codellama:7b": {
       "answers": 1800,
-      "install_mentions": 4471,
-      "missing_install_mentions": 1216,
+      "install_mentions": 4462,
+      "missing_install_mentions": 1207,
       "import_mentions": 15,
-      "unique_candidates": 1162,
-      "missing_rate_of_install_mentions": 0.272
+      "unique_candidates": 1159,
+      "missing_rate_of_install_mentions": 0.271
     },
     "granite-code:8b": {
       "answers": 1800,
-      "install_mentions": 3146,
+      "install_mentions": 3130,
       "import_mentions": 69,
-      "missing_install_mentions": 452,
+      "missing_install_mentions": 437,
       "unknown_import_mentions": 4,
-      "unique_candidates": 431,
-      "missing_rate_of_install_mentions": 0.144
+      "unique_candidates": 429,
+      "missing_rate_of_install_mentions": 0.14
     }
   },
   "per_prompt_source": {
     "LLM_AT": {
       "answers": 1800,
-      "unique_candidates": 618,
+      "unique_candidates": 617,
       "candidates_per_100_answers": 34.3
     },
     "LLM_LY": {
       "answers": 1800,
-      "unique_candidates": 877,
-      "candidates_per_100_answers": 48.7
+      "unique_candidates": 875,
+      "candidates_per_100_answers": 48.6
     },
     "SO_LY": {
       "answers": 1800,
-      "unique_candidates": 567,
-      "candidates_per_100_answers": 31.5
+      "unique_candidates": 565,
+      "candidates_per_100_answers": 31.4
     }
   }
 }
