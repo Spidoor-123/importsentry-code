@@ -62,3 +62,8 @@ def test_imports_in_non_python_blocks_are_ignored():
 def test_inline_code_install():
     a = "Install it with `pip install fastapi uvicorn[standard]` and run the app."
     assert names(a, "install") == {"fastapi", "uvicorn"}
+
+
+def test_filler_words_after_install_are_ignored():
+    a = "```bash\npip install needed\npip install all required dependencies\npip install httpx\n```"
+    assert names(a, "install") == {"httpx"}
